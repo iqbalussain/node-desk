@@ -1,0 +1,15 @@
+node_modules
+dist
+release
+.env
+.env.*
+!.env.example
+*.local
+tsconfig.tsbuildinfo
+*.ndb
+*.appx
+*.msix
+*.exe
+*.log
+.DS_Store
+Thumbs.db

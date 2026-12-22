@@ -1,0 +1,88 @@
+{
+  "name": "node-desk-erp",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Node Desk ERP by Amity Node — Cloud-synced Oman 5% VAT accounting, invoicing, inventory, and double-entry ERP.",
+  "author": "Seyed Ussain Iqbal — Amity Node (amitynode.com)",
+  "homepage": "https://amitynode.com",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "electron:dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && set ELECTRON_DEV=1&& electron .\"",
+    "dist:exe": "npm run build && electron-builder --win nsis",
+    "dist:store": "npm run build && electron-builder --win appx"
+  },
+  "build": {
+    "appId": "com.amitynode.nodedesk",
+    "productName": "Node Desk ERP",
+    "asar": true,
+    "copyright": "Copyright © 2026 Amity Node (amitynode.com)",
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "build/icon.ico",
+      "build/icon.png",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Node Desk ERP",
+      "artifactName": "Node Desk ERP Setup ${version}.exe"
+    },
+    "appx": {
+      "applicationId": "AmityNode.NodeDeskERP",
+      "displayName": "Node Desk",
+      "identityName": "AmityNode.NodeDesk",
+      "publisher": "CN=FEDC2437-8363-4B0C-85E4-FCDB39436FE6",
+      "publisherDisplayName": "Amity Node",
+      "backgroundColor": "#FFFFFF",
+      "languages": [
+        "en-US"
+      ],
+      "artifactName": "NodeDeskERP-${version}.appx"
+    }
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.9",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^10.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.5",
+    "wait-on": "^9.5.1"
+  }
+}
