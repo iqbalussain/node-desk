@@ -71,33 +71,29 @@ export const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-light-background to-emerald-50 flex items-center justify-center p-6">
       <div className="w-full max-w-md bg-light-surface/90 backdrop-blur-2xl border border-hairline-border/80 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.08)] overflow-hidden">
-        {/* macOS-style Window Bar */}
+        {/* Top Identity Strip */}
         <div className="h-10 px-4 bg-light-surface-container-low/80 border-b border-hairline-border flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-soft-red" />
-            <span className="w-3 h-3 rounded-full bg-warm-amber" />
-            <span className="w-3 h-3 rounded-full bg-emerald-green" />
+          <div className="flex items-center gap-2">
+            <img src="./logo.png" alt="" className="w-4 h-4 object-contain" aria-hidden="true" />
+            <span className="font-label text-label-sm font-semibold text-light-on-surface">
+              Node Desk
+            </span>
           </div>
           <span className="font-label text-label-sm text-light-on-surface-variant">
-            Node Desk ERP · Oman VAT 5%
+            Oman 5% VAT Suite
           </span>
         </div>
 
         <div className="p-8 flex flex-col gap-6">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col items-center gap-1.5 text-center">
             <img
-              src="./logo.png"
-              alt="Node Desk ERP"
-              className="w-11 h-11 rounded-xl object-contain shadow-sm"
+              src="./node-desk-logo.png"
+              alt="Node Desk — Smart ERP. Smarter Business."
+              className="h-14 w-auto object-contain"
             />
-            <div className="flex flex-col">
-              <span className="font-title text-title-sm text-light-on-surface">
-                Node Desk ERP
-              </span>
-              <span className="font-body text-[12px] text-light-on-surface-variant">
-                by Amity Node
-              </span>
-            </div>
+            <span className="font-body text-[12px] text-light-on-surface-variant">
+              by Amity Node
+            </span>
           </div>
           <div className="flex flex-col gap-1">
             <h1 className="font-headline text-headline-lg text-light-on-surface">
@@ -105,7 +101,7 @@ export const AuthGate: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </h1>
             <p className="font-body text-body-sm text-light-on-surface-variant">
               {mode === 'login'
-                ? 'Sign in with your cloud workspace credentials to access Al Amana Construction LLC.'
+                ? 'Sign in with your cloud workspace credentials to access your company.'
                 : 'The first user registered automatically receives Workspace Admin privileges.'}
             </p>
           </div>

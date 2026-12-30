@@ -112,15 +112,21 @@ export const AppShell: React.FC<AppShellProps> = ({
 
   return (
     <div
-      className={`min-h-screen flex flex-col text-light-on-surface font-body antialiased ${resolvedBg}`}
+      className={`min-h-screen flex flex-col text-light-on-surface font-body antialiased relative bg-gradient-to-br from-lime-200/80 via-emerald-50/85 to-teal-200/80 lg:bg-none ${resolvedBg}`}
     >
+      {/* Mobile Stitch Ambient Pastel Orbs (< 1024px only) */}
+      <div aria-hidden="true" className="lg:hidden pointer-events-none fixed inset-0 overflow-hidden z-0 no-print">
+        <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-lime-300/45 blur-3xl" />
+        <div className="absolute top-1/3 -right-20 w-72 h-72 rounded-full bg-teal-300/40 blur-3xl" />
+      </div>
+
       <TopBar
         activeCompany={activeCompany}
         activeFY={activeFY}
         onOpenSpotlight={() => setSpotlightOpen(true)}
       />
 
-      <div className={`flex flex-1 min-w-0 ${showDock ? 'pb-28' : ''}`}>
+      <div className={`relative z-10 flex flex-1 min-w-0 overflow-x-hidden ${showDock ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-28' : ''}`}>
         {children}
         {showRail && (
           <ShortcutRail

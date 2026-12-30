@@ -132,7 +132,7 @@ export const VatFilingFinancialReports: React.FC = () => {
 
   return (
     <AppShell activeCategory="reports">
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-28">
         <div className="max-w-5xl mx-auto flex flex-col gap-gutter-lg">
           {/* Tabbed macOS Navigation + Period Controls */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md no-print">
@@ -335,9 +335,83 @@ export const VatFilingFinancialReports: React.FC = () => {
                   </div>
                 )}
 
-                {/* OTA Official VAT Return Box Breakdown Table */}
+                {/* OTA Official VAT Return Box Breakdown */}
                 {vat && (
-                  <div className="border border-hairline-border rounded overflow-x-auto">
+                  <>
+                    {/* Mobile Stacked Cards (< 768px) — Stitch Frosted Glass */}
+                    <div className="md:hidden flex flex-col gap-2">
+                      {[
+                        {
+                          box: 'Box 1(a)',
+                          desc: 'Standard Rated Supplies in Oman (5% Output VAT)',
+                          base: fmtOMR(vat.box1aStandardSalesExVat),
+                          amt: fmtOMR(vat.box1aOutputVat5),
+                          tone: 'text-light-on-surface',
+                        },
+                        {
+                          box: 'Box 1(b)',
+                          desc: 'Zero-Rated & Exempt Supplies (0% VAT)',
+                          base: fmtOMR(vat.box1bZeroExemptSales),
+                          amt: '0.000',
+                          tone: 'text-light-on-surface-variant',
+                        },
+                        {
+                          box: 'Box 2',
+                          desc: 'Adjustments / Sales Returns (Credit Notes)',
+                          base: '—',
+                          amt: `${vat.box2AdjustmentsVat < 0 ? '-' : ''}${fmtOMR(vat.box2AdjustmentsVat)}`,
+                          tone: 'text-light-on-surface',
+                        },
+                        {
+                          box: 'Box 3',
+                          desc: 'Total Output VAT Due (Box 1a + Box 2)',
+                          base: '—',
+                          amt: `OMR ${fmtOMR(vat.box3TotalOutputVat)}`,
+                          tone: 'text-light-primary font-semibold',
+                          bg: 'bg-light-surface-container-low/70',
+                        },
+                        {
+                          box: 'Box 4',
+                          desc: 'Recoverable Input VAT on Purchases & Expenses (5%)',
+                          base: fmtOMR(vat.box4StandardPurchasesExVat),
+                          amt: fmtOMR(vat.box4InputVat5),
+                          tone: 'text-on-success-container font-semibold',
+                        },
+                        {
+                          box: 'Box 5',
+                          desc: vat.isRefundable
+                            ? 'Net VAT Refundable from OTA (Box 3 − Box 4)'
+                            : 'Net VAT Payable to OTA (Box 3 − Box 4)',
+                          base: '—',
+                          amt: `${vat.isRefundable ? '(' : ''}OMR ${fmtOMR(vat.box5NetVatPayable)}${vat.isRefundable ? ')' : ''}`,
+                          tone: 'text-light-primary font-semibold',
+                          bg: 'bg-light-primary-container/40',
+                        },
+                      ].map((row) => (
+                        <div
+                          key={row.box}
+                          className={`rounded-2xl border p-3.5 shadow-sm flex flex-col gap-1.5 backdrop-blur-xl ${row.bg ?? 'bg-white/85 border-white/90'}`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono text-mono-sm font-semibold text-light-primary">
+                              {row.box}
+                            </span>
+                            <span className={`font-mono text-mono-sm tabular-nums ${row.tone}`}>
+                              {row.amt}
+                            </span>
+                          </div>
+                          <p className="font-body text-[12px] text-light-on-surface">{row.desc}</p>
+                          {row.base !== '—' && (
+                            <p className="font-label text-[11px] text-light-on-surface-variant">
+                              Taxable Base: <span className="font-mono tabular-nums">OMR {row.base}</span>
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Desktop Table (>= 768px) */}
+                    <div className="hidden md:block border border-hairline-border rounded overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead className="bg-light-surface-container-low border-b border-hairline-border">
                         <tr>
@@ -443,6 +517,7 @@ export const VatFilingFinancialReports: React.FC = () => {
                       </tbody>
                     </table>
                   </div>
+                  </>
                 )}
 
                 {/* Action Row */}

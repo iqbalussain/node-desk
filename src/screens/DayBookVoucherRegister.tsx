@@ -148,7 +148,7 @@ export const DayBookVoucherRegister: React.FC = () => {
 
   return (
     <AppShell activeCategory="reports">
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-28">
         <div className="max-w-6xl mx-auto flex flex-col gap-gutter-lg">
           {/* Page Header & Top Segmented Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border/80">
@@ -237,27 +237,29 @@ export const DayBookVoucherRegister: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-gutter-sm pt-1 border-t border-hairline-border/60">
-              <label className="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
-                <span>From:</span>
-                <input
-                  type="date"
-                  aria-label="From Date"
-                  value={fromDate}
-                  onChange={(e) => setFromDate(e.target.value)}
-                  className="rounded border border-hairline-border bg-light-surface px-2.5 py-1 font-mono text-mono-sm text-light-on-surface"
-                />
-              </label>
-              <label className="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
-                <span>To:</span>
-                <input
-                  type="date"
-                  aria-label="To Date"
-                  value={toDate}
-                  onChange={(e) => setToDate(e.target.value)}
-                  className="rounded border border-hairline-border bg-light-surface px-2.5 py-1 font-mono text-mono-sm text-light-on-surface"
-                />
-              </label>
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-gutter-sm pt-1 border-t border-hairline-border/60">
+              <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+                <label className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 font-label text-label-sm text-light-on-surface-variant min-w-0">
+                  <span>From:</span>
+                  <input
+                    type="date"
+                    aria-label="From Date"
+                    value={fromDate}
+                    onChange={(e) => setFromDate(e.target.value)}
+                    className="w-full sm:w-auto rounded border border-hairline-border bg-light-surface px-2 py-1 font-mono text-[12px] sm:text-mono-sm text-light-on-surface min-w-0"
+                  />
+                </label>
+                <label className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-1.5 font-label text-label-sm text-light-on-surface-variant min-w-0">
+                  <span>To:</span>
+                  <input
+                    type="date"
+                    aria-label="To Date"
+                    value={toDate}
+                    onChange={(e) => setToDate(e.target.value)}
+                    className="w-full sm:w-auto rounded border border-hairline-border bg-light-surface px-2 py-1 font-mono text-[12px] sm:text-mono-sm text-light-on-surface min-w-0"
+                  />
+                </label>
+              </div>
               {(fromDate || toDate) && (
                 <button
                   type="button"
@@ -265,12 +267,12 @@ export const DayBookVoucherRegister: React.FC = () => {
                     setFromDate('');
                     setToDate('');
                   }}
-                  className="px-2.5 py-1 rounded bg-light-surface-container font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface"
+                  className="self-start sm:self-auto px-2.5 py-1 rounded bg-light-surface-container font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface"
                 >
                   Clear Dates
                 </button>
               )}
-              <div className="relative flex-1 min-w-[220px]">
+              <div className="relative w-full sm:w-auto sm:flex-1 sm:min-w-[220px]">
                 <span className="material-symbols-outlined text-[16px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
                   search
                 </span>
@@ -279,7 +281,7 @@ export const DayBookVoucherRegister: React.FC = () => {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search party, voucher #, project, or narration..."
-                  className="w-full rounded border border-hairline-border bg-light-surface pl-9 pr-3 py-1 text-body-sm"
+                  className="w-full rounded border border-hairline-border bg-light-surface pl-9 pr-3 py-1.5 text-body-sm"
                 />
               </div>
             </div>
@@ -303,7 +305,7 @@ export const DayBookVoucherRegister: React.FC = () => {
           {/* PANEL 1: DAY BOOK VIEW */}
           {viewMode === 'daybook' && (
             <div className="flex flex-col gap-gutter-lg">
-              <section className="min-h-[48px] bg-light-surface/80 backdrop-blur-xl border border-hairline-border/80 rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.03)] grid grid-cols-3 divide-x divide-hairline-border overflow-hidden">
+              <section className="min-h-[48px] bg-light-surface/80 backdrop-blur-xl border border-hairline-border/80 rounded-md shadow-[0_2px_10px_rgba(0,0,0,0.03)] grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-hairline-border overflow-hidden">
                 <div className="px-gutter-md py-1.5 flex flex-col justify-center">
                   <span className="font-label text-[12px] uppercase tracking-wider text-light-on-surface-variant leading-tight">
                     Filtered Vouchers
@@ -331,7 +333,73 @@ export const DayBookVoucherRegister: React.FC = () => {
               </section>
 
               <section className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
-                <div className="w-full">
+                {/* Mobile Stacked Cards (< 768px) — Stitch Left Color Accent Strip */}
+                <div className="md:hidden p-2.5 flex flex-col gap-2 bg-light-surface-container-low/40">
+                  {filteredRows.map((row) => {
+                    const meta = TYPE_META[row.voucher_type] || TYPE_META.journal;
+                    const isInflow =
+                      row.voucher_type === 'sales' ||
+                      row.voucher_type === 'receipt' ||
+                      row.voucher_type === 'debit_note';
+                    return (
+                      <button
+                        key={row.id}
+                        type="button"
+                        onClick={() => setInspectVoucher(row)}
+                        className="w-full text-left bg-white/85 backdrop-blur-xl border border-white/90 rounded-2xl shadow-sm overflow-hidden flex items-stretch active:scale-[0.99] transition-transform"
+                      >
+                        <div
+                          className={`w-1.5 shrink-0 ${
+                            isInflow ? 'bg-emerald-600' : 'bg-soft-red'
+                          }`}
+                        />
+                        <div className="flex-1 p-3 flex flex-col gap-1.5 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-mono text-mono-sm font-semibold text-light-on-surface">
+                                  {row.voucher_no}
+                                </span>
+                                <span className={`font-label text-[10px] px-2 py-0.5 rounded-full ${meta.tone}`}>
+                                  {meta.label}
+                                </span>
+                              </div>
+                              <p className="font-title text-title-sm text-light-on-surface truncate mt-0.5">
+                                {row.party_name}
+                              </p>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <p
+                                className={`font-mono text-mono-sm font-semibold tabular-nums ${
+                                  isInflow ? 'text-on-success-container' : 'text-light-error'
+                                }`}
+                              >
+                                {isInflow ? '+' : '-'}
+                                {fmtOMR(isInflow ? row.total_debit : row.total_credit)}
+                              </p>
+                              <p className="font-label text-[10px] text-light-on-surface-variant">
+                                OMR · {row.voucher_date}
+                              </p>
+                            </div>
+                          </div>
+                          {row.narration && (
+                            <p className="font-body text-[12px] text-light-on-surface-variant line-clamp-1">
+                              {row.narration}
+                            </p>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                  {!loading && filteredRows.length === 0 && (
+                    <div className="p-6 text-center text-body-sm text-light-on-surface-variant">
+                      No vouchers match the current date / search filter.
+                    </div>
+                  )}
+                </div>
+
+                {/* Desktop Table (>= 768px) */}
+                <div className="hidden md:block w-full">
                   <table className="w-full text-left border-collapse table-auto">
                     <thead className="bg-light-surface-container-low/90 border-b border-hairline-border">
                       <tr>

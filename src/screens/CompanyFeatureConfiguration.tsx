@@ -277,7 +277,7 @@ export const CompanyFeatureConfiguration: React.FC = () => {
 
   return (
     <AppShell activeCategory="system" bodyClassName={currentAmbient.bg}>
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-40 lg:pb-28">
         <div className="max-w-4xl mx-auto flex flex-col gap-gutter-lg">
           {/* Page Header */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border">
@@ -861,6 +861,18 @@ export const CompanyFeatureConfiguration: React.FC = () => {
               </div>
             </article>
           </div>
+        </div>
+        {/* Mobile Sticky Action Bar — Stitch Emerald Pill */}
+        <div className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-30 no-print bg-white/90 backdrop-blur-2xl border border-white/90 rounded-2xl shadow-lg px-3 py-2 flex items-center gap-2">
+          <button
+            type="button"
+            disabled={saving || !isAdmin}
+            onClick={handleSaveAll}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-label text-label-sm shadow-sm disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-[16px]">save</span>
+            <span>{saving ? 'Saving...' : 'Save Profile & Features'}</span>
+          </button>
         </div>
       </main>
     </AppShell>

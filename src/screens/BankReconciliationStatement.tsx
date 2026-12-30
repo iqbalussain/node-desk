@@ -109,7 +109,7 @@ export const BankReconciliationStatement: React.FC = () => {
 
   return (
     <AppShell activeCategory="banking">
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-28">
         <div className="max-w-6xl mx-auto flex flex-col gap-gutter-lg">
           {/* Page Header & Controls */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border">

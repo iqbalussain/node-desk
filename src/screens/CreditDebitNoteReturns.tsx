@@ -469,7 +469,7 @@ export const CreditDebitNoteReturns: React.FC = () => {
 
   return (
     <AppShell activeCategory={isDebit ? 'purchases' : 'sales'}>
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-40 lg:pb-28">
         <div className="max-w-5xl mx-auto flex flex-col gap-gutter-lg screen-only">
           {/* Mode Switcher & Header Actions */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border">
@@ -746,19 +746,140 @@ export const CreditDebitNoteReturns: React.FC = () => {
             </div>
 
             {/* Returned Line-Item Grid with Discount Support */}
-            <div className="border border-hairline-border rounded overflow-x-auto">
-              <div className="px-gutter-md py-2 bg-light-surface-container-low border-b border-hairline-border flex items-center justify-between">
+            <div className="bg-white/75 md:bg-transparent border border-white/90 md:border-hairline-border rounded-2xl md:rounded overflow-hidden">
+              <div className="px-3.5 md:px-gutter-md py-2 bg-white/55 md:bg-light-surface-container-low border-b border-hairline-border/70 flex items-center justify-between">
                 <span className="font-label text-label-sm text-light-on-surface-variant">
-                  Returned Items / Adjustments (5% VAT reversed on net discounted value)
+                  <span className="md:hidden">Returned Items ({rows.length})</span>
+                  <span className="hidden md:inline">Returned Items / Adjustments (5% VAT reversed on net discounted value)</span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setRows((prev) => [...prev, makeBlankReturnRow()])}
-                  className="font-label text-label-sm text-light-primary hover:underline"
+                  className="font-label text-label-sm text-emerald-700 md:text-light-primary hover:underline"
                 >
                   + Add Line
                 </button>
               </div>
+
+              {/* Mobile Stacked Return Item Cards (< 768px) */}
+              <div className="md:hidden divide-y divide-hairline-border/70">
+                {rows.map((r, idx) => {
+                  const lineCalc = calc.lines[idx];
+                  return (
+                    <div key={r.localId} className="p-3.5 flex flex-col gap-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                          {catalog.length > 0 && (
+                            <select
+                              value={r.item_id ?? ''}
+                              onChange={(e) => applyCatalogItem(r.localId, e.target.value)}
+                              className="w-full min-h-9 px-2.5 py-1 rounded-xl border border-hairline-border bg-white/90 font-label text-label-sm text-emerald-800"
+                            >
+                              <option value="">— Pick from Item Master —</option>
+                              {catalog.map((c) => (
+                                <option key={c.id ?? c.sku} value={c.id ?? ''}>
+                                  {c.sku} · {c.name} ({c.is_taxable ? '5%' : '0%'})
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                          <input
+                            type="text"
+                            placeholder="Returned item or adjustment..."
+                            value={r.description}
+                            onChange={(e) =>
+                              setRows((prev) =>
+                                prev.map((x) =>
+                                  x.localId === r.localId ? { ...x, description: e.target.value } : x
+                                )
+                              )
+                            }
+                            className="w-full min-h-9 px-2.5 py-1 rounded-xl border border-hairline-border bg-white/85 text-body-sm"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setRows((prev) => prev.filter((x) => x.localId !== r.localId))}
+                          aria-label="Remove line"
+                          className="p-1.5 rounded-full bg-light-error-container/50 text-light-error shrink-0"
+                        >
+                          <span className="material-symbols-outlined text-[16px]">delete</span>
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <label className="flex flex-col gap-0.5">
+                          <span className="font-label text-[10px] text-light-on-surface-variant">Qty</span>
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            step="0.001"
+                            value={r.qty}
+                            onChange={(e) =>
+                              setRows((prev) =>
+                                prev.map((x) =>
+                                  x.localId === r.localId
+                                    ? { ...x, qty: parseFloat(e.target.value) || 0 }
+                                    : x
+                                )
+                              )
+                            }
+                            className="min-h-9 w-full px-2 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm text-right"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-0.5">
+                          <span className="font-label text-[10px] text-light-on-surface-variant">Rate (OMR)</span>
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            step="0.001"
+                            value={r.rate}
+                            onChange={(e) =>
+                              setRows((prev) =>
+                                prev.map((x) =>
+                                  x.localId === r.localId
+                                    ? { ...x, rate: parseFloat(e.target.value) || 0 }
+                                    : x
+                                )
+                              )
+                            }
+                            className="min-h-9 w-full px-2 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm text-right"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-0.5">
+                          <span className="font-label text-[10px] text-light-on-surface-variant">VAT %</span>
+                          <select
+                            value={r.vat_rate}
+                            onChange={(e) =>
+                              setRows((prev) =>
+                                prev.map((x) =>
+                                  x.localId === r.localId
+                                    ? { ...x, vat_rate: parseFloat(e.target.value) || 0 }
+                                    : x
+                                )
+                              )
+                            }
+                            className="min-h-9 w-full px-2 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm"
+                          >
+                            <option value={5}>5%</option>
+                            <option value={0}>0%</option>
+                          </select>
+                        </label>
+                      </div>
+                      <div className="flex items-center justify-between pt-1">
+                        <span className="font-label text-[11px] text-light-on-surface-variant">
+                          Line Total (incl. VAT)
+                        </span>
+                        <span className="font-mono text-title-sm font-semibold tabular-nums text-emerald-700">
+                          OMR {fmtOMR(lineCalc?.lineTotal ?? 0)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (>= 768px) */}
+              <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead className="bg-light-surface-container-low border-b border-hairline-border">
                   <tr>
@@ -823,7 +944,7 @@ export const CreditDebitNoteReturns: React.FC = () => {
                         </td>
                         <td className="px-gutter-md py-gutter-sm">
                           <input
-                            type="number"
+                            type="number" inputMode="decimal"
                             step="0.001"
                             min={0}
                             value={r.qty}
@@ -841,7 +962,7 @@ export const CreditDebitNoteReturns: React.FC = () => {
                         </td>
                         <td className="px-gutter-md py-gutter-sm">
                           <input
-                            type="number"
+                            type="number" inputMode="decimal"
                             step="0.001"
                             min={0}
                             value={r.rate}
@@ -860,7 +981,7 @@ export const CreditDebitNoteReturns: React.FC = () => {
                         <td className="px-gutter-md py-gutter-sm">
                           <div className="flex items-center gap-1">
                             <input
-                              type="number"
+                              type="number" inputMode="decimal"
                               step="0.001"
                               min={0}
                               value={r.discount_value}
@@ -940,6 +1061,7 @@ export const CreditDebitNoteReturns: React.FC = () => {
                   })}
                 </tbody>
               </table>
+              </div>
             </div>
 
             {/* Bottom Summary */}
@@ -962,7 +1084,7 @@ export const CreditDebitNoteReturns: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 text-body-sm">
                   <span className="text-light-on-surface-variant">Overall Discount (OMR)</span>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.001"
                     min={0}
                     placeholder="0.000"
@@ -1058,6 +1180,26 @@ export const CreditDebitNoteReturns: React.FC = () => {
           previewOpen={previewOpen}
           onClosePreview={() => setPreviewOpen(false)}
         />
+        {/* Mobile Sticky Action Bar */}
+        <div className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-30 no-print bg-light-surface/95 backdrop-blur-xl border border-hairline-border rounded-xl shadow-lg px-3 py-2 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-light-surface-container border border-hairline-border font-label text-label-sm text-light-on-surface"
+          >
+            <span className="material-symbols-outlined text-[16px]">print</span>
+            <span>Preview PDF</span>
+          </button>
+          <button
+            type="button"
+            disabled={saving || !canWrite}
+            onClick={handlePostNote}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-light-primary text-light-on-primary font-label text-label-sm shadow-sm disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-[16px]">save</span>
+            <span>{saving ? 'Saving...' : 'Save / Post'}</span>
+          </button>
+        </div>
       </main>
     </AppShell>
   );

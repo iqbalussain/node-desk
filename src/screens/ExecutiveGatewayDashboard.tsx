@@ -126,7 +126,7 @@ export const ExecutiveGatewayDashboard: React.FC = () => {
 
   return (
     <AppShell activeCategory="overview">
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-28">
         <div className="max-w-6xl mx-auto flex flex-col gap-gutter-lg">
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md">
@@ -150,15 +150,24 @@ export const ExecutiveGatewayDashboard: React.FC = () => {
                 {activeCompany}.
               </p>
             </div>
-            <div className="flex items-center gap-gutter-sm">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
               <Link
                 to="/document-chain"
-                className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 font-label text-label-md"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 sm:py-gutter-sm rounded-2xl sm:rounded bg-light-primary text-light-on-primary shadow-sm hover:opacity-95 font-label text-label-md"
               >
                 <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                   add
                 </span>
                 <span>New Tax Invoice (F8)</span>
+              </Link>
+              <Link
+                to="/voucher-entry"
+                className="sm:hidden inline-flex items-center justify-center gap-1 px-3.5 py-2.5 rounded-2xl bg-white/85 backdrop-blur-xl border border-hairline-border text-light-on-surface font-label text-label-md shadow-sm"
+              >
+                <span className="material-symbols-outlined text-[17px] text-emerald-700" aria-hidden="true">
+                  swap_horiz
+                </span>
+                <span>Voucher</span>
               </Link>
             </div>
           </div>
@@ -227,7 +236,7 @@ export const ExecutiveGatewayDashboard: React.FC = () => {
 
             {/* Proportional Ratio Bar: Receivables vs Payables */}
             <article className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md px-gutter-lg py-gutter-md shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex flex-col gap-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <span className="font-label text-[12px] uppercase tracking-wider text-light-on-surface-variant">
                   Receivables vs. Payables Ageing Ratio (Live)
                 </span>
@@ -251,24 +260,28 @@ export const ExecutiveGatewayDashboard: React.FC = () => {
                   title={`Payables: OMR ${fmtOMR(payables)}`}
                 />
               </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-green" />
-                  <span className="font-label text-label-sm text-light-on-surface-variant">
-                    Receivables ({arPct}%)
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-4">
+                <div className="flex items-center justify-between sm:justify-start gap-2">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-green" />
+                    <span className="font-label text-label-sm text-light-on-surface-variant">
+                      Receivables ({arPct}%)
+                    </span>
                   </span>
                   <span className="font-mono text-mono-sm font-semibold tabular-nums text-light-on-surface">
                     OMR {fmtOMR(receivables)}
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-mono-sm font-semibold tabular-nums text-light-on-surface">
+                <div className="flex items-center justify-between sm:justify-end gap-2">
+                  <span className="inline-flex items-center gap-1.5 sm:order-2">
+                    <span className="font-label text-label-sm text-light-on-surface-variant">
+                      Payables ({apPct}%)
+                    </span>
+                    <span className="w-2 h-2 rounded-full bg-soft-red" />
+                  </span>
+                  <span className="font-mono text-mono-sm font-semibold tabular-nums text-light-on-surface sm:order-1">
                     OMR {fmtOMR(payables)}
                   </span>
-                  <span className="font-label text-label-sm text-light-on-surface-variant">
-                    Payables ({apPct}%)
-                  </span>
-                  <span className="w-2 h-2 rounded-full bg-soft-red" />
                 </div>
               </div>
             </article>
@@ -393,7 +406,56 @@ export const ExecutiveGatewayDashboard: React.FC = () => {
                 Open Full P&amp;L →
               </Link>
             </header>
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Project Cards (< 768px) */}
+            <div className="md:hidden divide-y divide-hairline-border/70">
+              {projectRows.map((row) => (
+                <div key={row.site} className="p-3.5 flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-title text-title-sm text-light-on-surface truncate">
+                      {row.site}
+                    </span>
+                    <span
+                      className={`font-label text-[11px] px-2 py-0.5 rounded-full shrink-0 ${
+                        row.net >= 0
+                          ? 'bg-success-container text-on-success-container'
+                          : 'bg-light-error-container text-light-on-error-container'
+                      }`}
+                    >
+                      {row.margin === '—' ? '—' : `${row.margin}%`}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-[12px] pt-1">
+                    <div>
+                      <p className="font-label text-[10px] uppercase text-light-on-surface-variant">Invoiced</p>
+                      <p className="font-mono tabular-nums text-light-on-surface">{fmtOMR(row.invoiced)}</p>
+                    </div>
+                    <div>
+                      <p className="font-label text-[10px] uppercase text-light-on-surface-variant">Expenses</p>
+                      <p className="font-mono tabular-nums text-light-on-surface-variant">{fmtOMR(row.expenses)}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-label text-[10px] uppercase text-light-on-surface-variant">Net Margin</p>
+                      <p
+                        className={`font-mono tabular-nums font-semibold ${
+                          row.net >= 0 ? 'text-on-success-container' : 'text-light-error'
+                        }`}
+                      >
+                        {row.net < 0 ? '-' : ''}
+                        {fmtOMR(row.net)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              {!loading && projectRows.length === 0 && (
+                <p className="p-4 text-center text-body-sm text-light-on-surface-variant">
+                  Post Sales or Purchase vouchers tagged with a Project to track live site margins.
+                </p>
+              )}
+            </div>
+
+            {/* Desktop Table (>= 768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-light-surface-container-low border-b border-hairline-border">

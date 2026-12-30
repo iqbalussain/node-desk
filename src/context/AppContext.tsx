@@ -150,7 +150,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const recheckSubscription = useCallback(async (): Promise<boolean> => {
     if (!activeCompanyProfile?.id) return true;
     return verifySubscriptionForId(activeCompanyProfile.id);
-  }, [activeCompanyProfile?.id, verifySubscriptionForId]);
+  }, [activeCompanyProfile, verifySubscriptionForId]);
 
   const refreshCompanies = useCallback(async (): Promise<CompanyProfile[]> => {
     const res = await fetchCompanies();

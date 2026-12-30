@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 
-export const TERMS_VERSION = '2026-12-22';
+export const TERMS_VERSION = '2026-12-30';
 export const PRIVACY_POLICY_URL = 'https://amitynode.com/node-desk-privacy';
 
 interface TermsPrivacyModalProps {
@@ -42,7 +42,7 @@ export const TermsPrivacyModal: React.FC<TermsPrivacyModalProps> = ({ open, onCl
               Privacy Policy &amp; Terms of Service
             </h2>
             <p className="font-body text-[12px] text-light-on-surface-variant">
-              Node Desk ERP · Effective Date: December 22, 2026 (Version {TERMS_VERSION})
+              Node Desk ERP · Effective Date: December 30, 2026 (Version {TERMS_VERSION})
             </p>
           </div>
           <button
@@ -137,14 +137,36 @@ export const TermsPrivacyModal: React.FC<TermsPrivacyModalProps> = ({ open, onCl
 
           <section>
             <h3 className="font-title text-title-sm text-light-on-surface mb-1">
-              4. Data Security &amp; Encrypted Backups
+              4. Data Storage, Sub-Processors &amp; Security
             </h3>
-            <p className="text-light-on-surface-variant">
-              All traffic uses HTTPS/TLS encryption. Each workspace is isolated with database-level
-              Row-Level Security (RLS). Local <code>.ndb</code> backup files are encrypted using
-              AES-256-GCM with SHA-256 integrity verification and can only be restored inside Node
-              Desk ERP.
-            </p>
+            <ul className="list-disc pl-5 space-y-1 text-light-on-surface-variant">
+              <li>
+                <strong>Cloud Database &amp; Authentication:</strong> Hosted on{' '}
+                <strong>Supabase</strong> in the <strong>AWS Europe (Ireland, eu-west-1)</strong>{' '}
+                region. All traffic uses HTTPS/TLS encryption and each company workspace is isolated
+                using database-level Row-Level Security (RLS).
+              </li>
+              <li>
+                <strong>Transactional Email (SMTP):</strong> Account verification and password-reset
+                emails are delivered via <strong>Supabase&apos;s built-in Auth email service</strong>.
+              </li>
+              <li>
+                <strong>Typography &amp; Icons:</strong> The interface loads fonts and icons from{' '}
+                <strong>Google Fonts</strong> (<code>fonts.googleapis.com</code> /{' '}
+                <code>fonts.gstatic.com</code>), which receives standard HTTP request headers only
+                (no accounting or business records).
+              </li>
+              <li>
+                <strong>External Support &amp; Share Links:</strong> Links to{' '}
+                <code>amitynode.com</code> and WhatsApp (<code>wa.me</code>) open in your browser
+                only when you explicitly click them.
+              </li>
+              <li>
+                <strong>Encrypted Local Backups:</strong> Local <code>.ndb</code> backup files are
+                encrypted using AES-256-GCM with SHA-256 integrity verification and saved only to
+                folders you choose.
+              </li>
+            </ul>
           </section>
 
           <section>

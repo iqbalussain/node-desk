@@ -142,7 +142,7 @@ export const VoucherRegistersHub: React.FC = () => {
 
   return (
     <AppShell activeCategory="reports">
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-28">
         <div className="max-w-6xl mx-auto flex flex-col gap-gutter-lg">
           {/* Page Header & Top Report Type Switcher Pills */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border/80">
@@ -303,7 +303,60 @@ export const VoucherRegistersHub: React.FC = () => {
 
           {/* High-Density Drill-Down Table */}
           <section className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md shadow-[0_4px_20px_rgba(0,0,0,0.04)] overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Cards (< 768px) — Stitch Frosted Glass */}
+            <div className="md:hidden p-2.5 flex flex-col gap-2 bg-light-surface-container-low/40">
+              {groupedRows.map((row) => (
+                <button
+                  key={row.key}
+                  type="button"
+                  onClick={() => setDrawerRow(row)}
+                  className="w-full text-left p-3.5 bg-white/85 backdrop-blur-xl border border-white/90 rounded-2xl shadow-sm active:scale-[0.99] transition-transform flex flex-col gap-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-title text-title-sm text-light-on-surface">
+                      {row.label}
+                    </span>
+                    <span className="font-label text-[11px] px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant shrink-0">
+                      {row.count} Voucher{row.count === 1 ? '' : 's'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-hairline-border/50 text-[12px]">
+                    <div>
+                      <p className="font-label text-[10px] uppercase text-light-on-surface-variant">
+                        Taxable
+                      </p>
+                      <p className="font-mono tabular-nums text-light-on-surface">
+                        {fmtOMR(row.taxable)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-label text-[10px] uppercase text-light-on-surface-variant">
+                        VAT 5%
+                      </p>
+                      <p className="font-mono tabular-nums text-light-primary">
+                        {fmtOMR(row.vat)}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-label text-[10px] uppercase text-light-on-surface-variant">
+                        Total (OMR)
+                      </p>
+                      <p className="font-mono tabular-nums font-semibold text-light-on-surface">
+                        {fmtOMR(row.total)}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              ))}
+              {!loading && groupedRows.length === 0 && (
+                <div className="p-6 text-center text-body-sm text-light-on-surface-variant">
+                  No {reportType} vouchers found yet.
+                </div>
+              )}
+            </div>
+
+            {/* Desktop Table (>= 768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead className="bg-light-surface-container-low/90 border-b border-hairline-border">
                   <tr>

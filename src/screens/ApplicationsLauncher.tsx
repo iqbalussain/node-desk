@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAppState } from '../context/AppContext';
 
 type AppCategory =
   | 'all'
@@ -59,6 +60,7 @@ const APP_TILES: AppTile[] = [
 ];
 
 export const ApplicationsLauncher: React.FC = () => {
+  const { activeCompany, activeFY } = useAppState();
   const [activeCat, setActiveCat] = useState<AppCategory>('all');
   const [search, setSearch] = useState('');
 
@@ -72,7 +74,7 @@ export const ApplicationsLauncher: React.FC = () => {
   }, [activeCat, search]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-light-background to-emerald-100 text-light-on-surface font-body antialiased relative overflow-x-hidden flex items-center justify-center p-gutter-xl">
+    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-light-background to-emerald-100 text-light-on-surface font-body antialiased relative overflow-x-hidden flex items-center justify-center p-3 md:p-gutter-xl">
       {/* Soft Blurred Pastel Purple & Emerald Ambient Gradient Wallpaper */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0">
         <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-purple-300/45 blur-3xl" />
@@ -83,49 +85,14 @@ export const ApplicationsLauncher: React.FC = () => {
       {/* Centered Frosted Liquid Glass Modal */}
       <main className="relative z-10 w-full max-w-5xl bg-light-surface/75 backdrop-blur-2xl border border-light-surface/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
         {/* Modal Top Bar */}
-        <header className="px-gutter-lg py-gutter-md bg-light-surface/60 border-b border-hairline-border/70 flex flex-wrap items-center justify-between gap-gutter-md">
-          <div className="flex items-center gap-gutter-md">
-            <div className="flex items-center gap-2" aria-label="Window controls">
-              <Link
-                to="/"
-                title="Close Launcher"
-                className="w-3 h-3 rounded-full bg-soft-red inline-block hover:opacity-80"
-              />
-              <span className="w-3 h-3 rounded-full bg-warm-amber inline-block" />
-              <span className="w-3 h-3 rounded-full bg-emerald-green inline-block" />
-            </div>
+        <header className="px-3 md:px-gutter-lg py-3 md:py-gutter-md bg-light-surface/60 border-b border-hairline-border/70 flex flex-wrap items-center justify-between gap-2 md:gap-gutter-md">
+          <div className="flex items-center gap-2 md:gap-gutter-md min-w-0">
             <div className="flex items-center gap-2">
-              <span
-                className="w-7 h-7 rounded-lg bg-light-surface/90 border border-hairline-border/80 shadow-sm flex items-center justify-center"
-                aria-hidden="true"
-              >
-                <svg
-                  viewBox="0 0 36 36"
-                  className="w-5 h-5"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <defs>
-                    <linearGradient
-                      id="amityStarHdr"
-                      x1="4"
-                      y1="4"
-                      x2="32"
-                      y2="32"
-                      gradientUnits="userSpaceOnUse"
-                    >
-                      <stop offset="0%" stopColor="#8B5CF6" />
-                      <stop offset="55%" stopColor="#A855F7" />
-                      <stop offset="100%" stopColor="#F97316" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M18 3.5L21.6 12.8L31.5 13.4L23.8 19.6L26.3 29.3L18 23.9L9.7 29.3L12.2 19.6L4.5 13.4L14.4 12.8L18 3.5Z"
-                    fill="url(#amityStarHdr)"
-                  />
-                  <circle cx="18" cy="17.5" r="3" fill="#FFFFFF" fillOpacity="0.9" />
-                </svg>
-              </span>
+              <img
+                src="./logo.png"
+                alt="Node Desk ERP"
+                className="w-8 h-8 rounded-lg object-contain bg-white/90 border border-hairline-border/80 shadow-sm p-0.5 shrink-0"
+              />
               <h1
                 data-design-text-token="title-sm"
                 className="font-title text-title-sm font-semibold text-light-on-surface"
@@ -135,8 +102,8 @@ export const ApplicationsLauncher: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-gutter-sm">
-            <div className="relative flex items-center">
+          <div className="flex items-center gap-2 md:gap-gutter-sm w-full sm:w-auto min-w-0">
+            <div className="relative flex items-center flex-1 sm:flex-none min-w-0">
               <span
                 className="material-symbols-outlined text-[16px] text-light-on-surface-variant absolute left-3 pointer-events-none"
                 aria-hidden="true"
@@ -149,14 +116,14 @@ export const ApplicationsLauncher: React.FC = () => {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search 24 modules..."
                 aria-label="Search applications"
-                className="w-56 sm:w-64 pl-9 pr-3 py-1.5 rounded-full bg-light-surface/85 border border-hairline-border text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-apple-blue"
+                className="w-full sm:w-64 pl-9 pr-3 py-1.5 rounded-full bg-light-surface/85 border border-hairline-border text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-apple-blue"
               />
             </div>
             <Link
               to="/company-features"
               title="Company Features & Theme Settings (F11)"
               aria-label="Theme and Company Settings"
-              className="w-8 h-8 rounded-full bg-light-surface/85 border border-hairline-border hover:bg-light-surface flex items-center justify-center text-light-on-surface-variant hover:text-light-primary transition-colors"
+              className="w-8 h-8 shrink-0 rounded-full bg-light-surface/85 border border-hairline-border hover:bg-light-surface flex items-center justify-center text-light-on-surface-variant hover:text-light-primary transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 settings
@@ -164,7 +131,7 @@ export const ApplicationsLauncher: React.FC = () => {
             </Link>
             <Link
               to="/"
-              className="px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shadow-sm hover:opacity-95 transition-opacity"
+              className="px-3 py-1.5 shrink-0 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm shadow-sm hover:opacity-95 transition-opacity whitespace-nowrap"
             >
               Gateway
             </Link>
@@ -172,8 +139,12 @@ export const ApplicationsLauncher: React.FC = () => {
         </header>
 
         {/* Category Filter Pills */}
-        <div className="px-gutter-lg pt-gutter-md pb-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm border-b border-hairline-border/50 bg-light-surface/40">
-          <div role="tablist" aria-label="Module categories" className="flex flex-wrap items-center gap-1.5">
+        <div className="px-3 md:px-gutter-lg pt-3 md:pt-gutter-md pb-2 md:pb-gutter-sm flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2 md:gap-gutter-sm border-b border-hairline-border/50 bg-light-surface/40">
+          <div
+            role="tablist"
+            aria-label="Module categories"
+            className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0"
+          >
             {CATEGORIES.map((c) => {
               const active = c.id === activeCat;
               return (
@@ -183,7 +154,7 @@ export const ApplicationsLauncher: React.FC = () => {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveCat(c.id)}
-                  className={`px-3 py-1 rounded-full font-label text-label-sm transition-all ${
+                  className={`px-3 py-1.5 sm:py-1 rounded-full font-label text-label-sm whitespace-nowrap shrink-0 transition-all ${
                     active
                       ? 'bg-light-primary text-light-on-primary shadow-sm'
                       : 'bg-light-surface/80 text-light-on-surface-variant hover:bg-light-surface border border-hairline-border/70'
@@ -196,31 +167,31 @@ export const ApplicationsLauncher: React.FC = () => {
           </div>
           <span
             data-design-text-token="label-sm"
-            className="font-label text-label-sm text-light-on-surface-variant"
+            className="font-label text-[11px] sm:text-label-sm text-light-on-surface-variant"
           >
             Showing {filtered.length} of {APP_TILES.length} modules
           </span>
         </div>
 
-        {/* 6-Column Grid of Glossy Colorful macOS App Icons */}
-        <section aria-label="ERP Applications Grid" className="p-gutter-xl">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-x-5 gap-y-6">
+        {/* Glossy App Icon Grid (4-col frosted cards on mobile matching Stitch, 6-col desktop) */}
+        <section aria-label="ERP Applications Grid" className="p-3 sm:p-6 md:p-gutter-xl">
+          <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-6 gap-2 sm:gap-x-5 sm:gap-y-6">
             {filtered.map((tile) => (
               <Link
                 key={tile.label}
                 to={tile.to}
-                className="group flex flex-col items-center gap-2 text-center"
+                className="group flex flex-col items-center gap-1.5 sm:gap-2 text-center active:scale-95 transition-transform rounded-2xl p-2 sm:p-0 bg-white/75 sm:bg-transparent border border-white/90 sm:border-0 shadow-sm sm:shadow-none"
               >
                 <span
-                  className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${tile.gradient} text-white shadow-md ring-1 ring-inset ring-white/40 group-hover:scale-105 group-hover:shadow-lg transition-all duration-200 flex items-center justify-center`}
+                  className={`w-10 h-10 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-gradient-to-br ${tile.gradient} text-white shadow-sm sm:shadow-md ring-1 ring-inset ring-white/40 group-hover:scale-105 group-hover:shadow-lg transition-all duration-200 flex items-center justify-center`}
                 >
-                  <span className="material-symbols-outlined text-[30px]" aria-hidden="true">
+                  <span className="material-symbols-outlined text-[20px] sm:text-[30px]" aria-hidden="true">
                     {tile.icon}
                   </span>
                 </span>
                 <span
                   data-design-text-token="label-md"
-                  className="font-label text-label-md text-light-on-surface group-hover:text-light-primary leading-tight"
+                  className="font-label text-[10px] sm:text-label-md text-light-on-surface group-hover:text-light-primary leading-tight line-clamp-2"
                 >
                   {tile.label}
                 </span>
@@ -230,14 +201,14 @@ export const ApplicationsLauncher: React.FC = () => {
         </section>
 
         {/* Modal Footer */}
-        <footer className="px-gutter-lg py-gutter-sm bg-light-surface/60 border-t border-hairline-border/70 flex flex-wrap items-center justify-between gap-gutter-sm">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-green inline-block" />
+        <footer className="px-3 md:px-gutter-lg py-2.5 md:py-gutter-sm bg-light-surface/60 border-t border-hairline-border/70 flex flex-wrap items-center justify-between gap-2 md:gap-gutter-sm">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-emerald-green inline-block shrink-0" />
             <span
               data-design-text-token="label-sm"
-              className="font-label text-label-sm text-light-on-surface-variant"
+              className="font-label text-[11px] sm:text-label-sm text-light-on-surface-variant truncate"
             >
-              Al Amana Construction LLC · FY 2026-27 · Oman 5% VAT
+              {activeCompany} · {activeFY} · Oman 5% VAT
             </span>
           </div>
           <div className="flex items-center gap-gutter-md">

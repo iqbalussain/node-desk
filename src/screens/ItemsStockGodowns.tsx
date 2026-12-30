@@ -248,7 +248,7 @@ export const ItemsStockGodowns: React.FC = () => {
 
   return (
     <AppShell activeCategory="masters">
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-28">
         <div className="max-w-6xl mx-auto flex flex-col gap-gutter-lg">
           {/* Header & Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border">
@@ -431,7 +431,7 @@ export const ItemsStockGodowns: React.FC = () => {
             <div className="flex flex-col gap-gutter-sm">
               {/* Live Search & Stock Group Filter Bar */}
               <div className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md p-gutter-sm flex flex-wrap items-center justify-between gap-gutter-sm">
-                <div className="relative flex-1 min-w-[240px]">
+                <div className="relative flex-1 min-w-0 sm:min-w-[240px] w-full sm:w-auto">
                   <span className="material-symbols-outlined text-[16px] text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
                     search
                   </span>
@@ -476,7 +476,119 @@ export const ItemsStockGodowns: React.FC = () => {
                 </div>
               </div>
 
-              <section className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-x-auto">
+              <section className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+                {/* Mobile Stacked Cards (< 768px) — Stitch Frosted Glass */}
+                <div className="md:hidden p-2.5 flex flex-col gap-2 bg-light-surface-container-low/40">
+                  {filteredItems.map((item) => {
+                    const rowId = item.id ?? item.sku;
+                    const value = item.opening_qty * item.opening_rate;
+                    const reorder = item.reorder_level ?? 10;
+                    const status: 'Healthy' | 'Critical' | 'Low Stock' =
+                      item.item_type === 'service'
+                        ? 'Healthy'
+                        : item.opening_qty <= reorder * 0.5
+                        ? 'Critical'
+                        : item.opening_qty <= reorder
+                        ? 'Low Stock'
+                        : 'Healthy';
+
+                    return (
+                      <div key={rowId} className="p-3.5 bg-white/85 backdrop-blur-xl border border-white/90 rounded-2xl shadow-sm flex flex-col gap-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-title text-title-sm text-light-on-surface truncate">
+                              {item.name}
+                            </p>
+                            <div className="flex items-center gap-2 flex-wrap mt-0.5">
+                              <span className="font-mono text-mono-sm text-light-primary">
+                                {item.sku}
+                              </span>
+                              <span className="font-label text-[11px] px-1.5 py-0.5 rounded bg-light-surface-container text-light-on-surface-variant">
+                                {item.tax_treatment === 'exempt'
+                                  ? 'Exempt'
+                                  : item.tax_treatment === 'zero'
+                                  ? '0% VAT'
+                                  : '5% VAT'}
+                              </span>
+                            </div>
+                          </div>
+                          {status === 'Healthy' ? (
+                            <span className="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-[11px] shrink-0">
+                              Healthy
+                            </span>
+                          ) : status === 'Critical' ? (
+                            <span className="px-2 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-[11px] shrink-0">
+                              Low Stock
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-[11px] shrink-0">
+                              Low Stock
+                            </span>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-hairline-border/50 text-[12px]">
+                          <div>
+                            <p className="font-label text-[10px] uppercase text-light-on-surface-variant">
+                              Qty
+                            </p>
+                            <p className="font-mono tabular-nums font-medium text-light-on-surface">
+                              {item.opening_qty.toLocaleString('en-US', { maximumFractionDigits: 3 })} {item.uom}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="font-label text-[10px] uppercase text-light-on-surface-variant">
+                              Rate (OMR)
+                            </p>
+                            <p className="font-mono tabular-nums font-medium text-light-on-surface">
+                              {fmtOMR(item.opening_rate)}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="font-label text-[10px] uppercase text-light-on-surface-variant">
+                              Value
+                            </p>
+                            <p className="font-mono tabular-nums font-semibold text-light-on-surface">
+                              {fmtOMR(value)}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <span className="font-body text-[11px] text-light-on-surface-variant truncate">
+                            {item.stock_group} · {item.default_godown_name}
+                          </span>
+                          <div className="inline-flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleEditItem(item)}
+                              className="inline-flex items-center gap-0.5 px-2.5 py-1 rounded bg-light-surface border border-hairline-border font-label text-[11px] text-light-on-surface"
+                            >
+                              <span className="material-symbols-outlined text-[13px]">edit</span>
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              disabled={deletingId === rowId}
+                              onClick={() => handleDeleteItem(item)}
+                              className="inline-flex items-center gap-0.5 px-2.5 py-1 rounded bg-light-surface border border-hairline-border font-label text-[11px] text-light-error disabled:opacity-50"
+                            >
+                              <span className="material-symbols-outlined text-[13px]">delete</span>
+                              {deletingId === rowId ? '...' : 'Del'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {filteredItems.length === 0 && (
+                    <div className="p-6 text-center text-body-sm text-light-on-surface-variant">
+                      No stock items match "{searchQuery}" in{' '}
+                      {groupFilter === 'ALL' ? 'any group' : groupFilter}.
+                    </div>
+                  )}
+                </div>
+
+                {/* Desktop Table (>= 768px) */}
+                <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                 <thead className="bg-light-surface-container-low border-b border-hairline-border">
                   <tr>
@@ -624,6 +736,7 @@ export const ItemsStockGodowns: React.FC = () => {
                   )}
                 </tbody>
               </table>
+                </div>
               </section>
             </div>
           )}

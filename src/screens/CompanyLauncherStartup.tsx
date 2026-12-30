@@ -167,7 +167,41 @@ export const CompanyLauncherStartup: React.FC = () => {
                 </div>
               </div>
 
-              <div className="border border-hairline-border rounded overflow-x-auto">
+              {/* Mobile Stitch Company Cards (< 768px) */}
+              <div className="md:hidden flex flex-col gap-2">
+                {filtered.map((c) => {
+                  const active = c.name === activeCompany;
+                  return (
+                    <button
+                      key={c.id ?? c.name}
+                      type="button"
+                      onClick={() => setActiveCompany(c.name)}
+                      className={`text-left w-full backdrop-blur-xl rounded-2xl px-3.5 py-3 shadow-sm flex items-center justify-between gap-3 transition-all active:scale-[0.99] border ${
+                        active
+                          ? 'bg-white/90 border-emerald-400/70'
+                          : 'bg-white/75 border-white/90'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="font-title text-title-sm font-semibold text-light-on-surface truncate">
+                          {c.name}
+                        </p>
+                        <p className="font-mono text-[11px] text-light-on-surface-variant truncate mt-0.5">
+                          {c.trn}
+                          {c.crNo ? ` · CR: ${c.crNo}` : ''}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 font-label text-label-sm text-emerald-700 font-medium shrink-0">
+                        <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                        Synced
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table (>= 768px) */}
+              <div className="hidden md:block border border-hairline-border rounded overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead className="bg-light-surface-container-low border-b border-hairline-border">
                     <tr>

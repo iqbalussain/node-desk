@@ -37,8 +37,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { data, error } = await supabase.rpc('bootstrap_user_membership', {
       p_full_name: fullName || null,
     });
-    if (!error && data) {
+    if (!error && data && (data as CompanyMemberRecord).id) {
       setMember(data as CompanyMemberRecord);
+    } else if (!error) {
+      setMember(null);
     }
   };
 

@@ -223,10 +223,76 @@ export const QuotationCreationShare: React.FC = () => {
 
   return (
     <AppShell activeCategory="sales">
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
-        <div className="max-w-5xl mx-auto flex flex-col gap-gutter-lg screen-only">
-          {/* Page Header */}
-          <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-40 lg:pb-28">
+        <div className="max-w-5xl mx-auto flex flex-col gap-3 md:gap-gutter-lg screen-only">
+          {/* Mobile Stitch Header + Quick Share/PDF Bar (< 768px) */}
+          <div className="md:hidden flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => navigate('/apps')}
+                  aria-label="Back to Apps"
+                  className="w-8 h-8 rounded-full bg-white/80 border border-white/90 shadow-sm flex items-center justify-center text-light-on-surface-variant shrink-0"
+                >
+                  <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+                </button>
+                <div className="min-w-0">
+                  <h1 className="font-title text-title-sm text-light-on-surface truncate">
+                    Quotation · {quoteNo}
+                  </h1>
+                  <p className="font-label text-label-sm text-light-on-surface-variant truncate">
+                    Draft · Oman 5% VAT
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => handleSave(true)}
+                className="px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-label text-label-sm shadow-sm shrink-0 disabled:opacity-60"
+              >
+                Convert DO
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => setPrintPreviewOpen(true)}
+                className="min-h-10 rounded-xl bg-white/80 backdrop-blur-xl border border-white/90 shadow-sm font-label text-label-sm text-light-on-surface flex items-center justify-center gap-1"
+              >
+                <span className="material-symbols-outlined text-[16px]">visibility</span>
+                Preview
+              </button>
+              <button
+                type="button"
+                onClick={() => triggerPrintPdf(`${activeCompany}_Quotation_${quoteNo}`)}
+                className="min-h-10 rounded-xl bg-white/80 backdrop-blur-xl border border-white/90 shadow-sm font-label text-label-sm text-light-on-surface flex items-center justify-center gap-1"
+              >
+                <span className="material-symbols-outlined text-[16px]">print</span>
+                PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const text = `Quotation ${quoteNo} — ${customer || 'Customer'} — Total: OMR ${fmtOMR(calc.grandTotal)} (incl. 5% VAT)`;
+                  if (navigator.share) {
+                    navigator.share({ title: `Quotation ${quoteNo}`, text }).catch(() => {});
+                  } else {
+                    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+                  }
+                }}
+                className="min-h-10 rounded-xl bg-white/80 backdrop-blur-xl border border-white/90 shadow-sm font-label text-label-sm text-emerald-700 flex items-center justify-center gap-1"
+              >
+                <span className="material-symbols-outlined text-[16px]">share</span>
+                Share
+              </button>
+            </div>
+          </div>
+
+          {/* Desktop Page Header (>= 768px) */}
+          <div className="hidden md:flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border">
             <div>
               <div className="flex items-center gap-gutter-sm">
                 <h1 className="font-headline text-headline-lg text-light-on-surface">Quotation</h1>
@@ -307,14 +373,14 @@ export const QuotationCreationShare: React.FC = () => {
           )}
 
           {/* Header Metadata Form Card */}
-          <article className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md p-gutter-lg shadow-[0_1px_3px_rgba(0,0,0,0.04)] grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-            <label className="flex flex-col gap-1">
+          <article className="bg-white/75 md:bg-light-surface/85 backdrop-blur-xl border border-white/90 md:border-hairline-border/80 rounded-2xl md:rounded-md p-4 md:p-gutter-lg shadow-sm md:shadow-[0_1px_3px_rgba(0,0,0,0.04)] grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-gutter-md">
+            <label className="col-span-2 md:col-span-1 flex flex-col gap-1">
               <span className="font-label text-label-sm text-light-on-surface-variant">Quote #</span>
               <input
                 type="text"
                 value={quoteNo}
                 onChange={(e) => setQuoteNo(e.target.value)}
-                className="px-gutter-md py-gutter-sm rounded bg-light-surface-container-low border border-hairline-border font-mono text-mono-sm text-light-on-surface"
+                className="min-h-10 md:min-h-0 px-2.5 md:px-gutter-md py-1.5 md:py-gutter-sm rounded-xl md:rounded bg-white/85 md:bg-light-surface-container-low border border-hairline-border font-mono text-mono-sm text-light-on-surface"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -323,7 +389,7 @@ export const QuotationCreationShare: React.FC = () => {
                 type="date"
                 value={quoteDate}
                 onChange={(e) => setQuoteDate(e.target.value)}
-                className="px-gutter-md py-gutter-sm rounded bg-light-surface border border-hairline-border font-mono text-mono-sm text-light-on-surface"
+                className="min-h-10 md:min-h-0 px-2.5 md:px-gutter-md py-1.5 md:py-gutter-sm rounded-xl md:rounded bg-white/85 md:bg-light-surface border border-hairline-border font-mono text-[12px] md:text-mono-sm text-light-on-surface"
               />
             </label>
             <label className="flex flex-col gap-1">
@@ -334,10 +400,10 @@ export const QuotationCreationShare: React.FC = () => {
                 type="date"
                 value={validUntil}
                 onChange={(e) => setValidUntil(e.target.value)}
-                className="px-gutter-md py-gutter-sm rounded bg-light-surface border border-hairline-border font-mono text-mono-sm text-light-on-surface"
+                className="min-h-10 md:min-h-0 px-2.5 md:px-gutter-md py-1.5 md:py-gutter-sm rounded-xl md:rounded bg-white/85 md:bg-light-surface border border-hairline-border font-mono text-[12px] md:text-mono-sm text-light-on-surface"
               />
             </label>
-            <div className="flex flex-col gap-1 md:col-span-2">
+            <div className="flex flex-col gap-1 col-span-2">
               <div className="flex items-center justify-between">
                 <span className="font-label text-label-sm text-light-on-surface-variant">
                   Customer <span className="text-light-error">*</span>
@@ -365,7 +431,7 @@ export const QuotationCreationShare: React.FC = () => {
                 ))}
               </datalist>
             </div>
-            <label className="flex flex-col gap-1">
+            <label className="flex flex-col gap-1 col-span-2 md:col-span-1">
               <span className="font-label text-label-sm text-light-on-surface-variant">
                 Project / Cost Centre
               </span>
@@ -374,21 +440,22 @@ export const QuotationCreationShare: React.FC = () => {
                 value={project}
                 onChange={(e) => setProject(e.target.value)}
                 placeholder="e.g. Al Khoudh Commercial Tower"
-                className="px-gutter-md py-gutter-sm rounded bg-light-surface border border-hairline-border font-body text-body-md text-light-on-surface"
+                className="min-h-10 md:min-h-0 px-2.5 md:px-gutter-md py-1.5 md:py-gutter-sm rounded-xl md:rounded bg-white/85 md:bg-light-surface border border-hairline-border font-body text-body-md text-light-on-surface"
               />
             </label>
           </article>
 
           {/* Line Items Grid with % / OMR Discount Column */}
-          <article className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
-            <header className="px-gutter-lg py-gutter-md bg-light-surface-container-low border-b border-hairline-border flex items-center justify-between">
+          <article className="bg-white/75 md:bg-light-surface/85 backdrop-blur-xl border border-white/90 md:border-hairline-border/80 rounded-2xl md:rounded-md shadow-sm md:shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+            <header className="px-4 md:px-gutter-lg py-2.5 md:py-gutter-md bg-white/55 md:bg-light-surface-container-low border-b border-hairline-border/70 flex items-center justify-between">
               <h2 className="font-title text-title-sm text-light-on-surface">
-                Quotation Line Items (Discount in % or OMR)
+                <span className="md:hidden">Line Items ({calc.lines.length})</span>
+                <span className="hidden md:inline">Quotation Line Items (Discount in % or OMR)</span>
               </h2>
               <button
                 type="button"
                 onClick={addLine}
-                className="inline-flex items-center gap-1 px-gutter-md py-1 rounded bg-light-surface border border-hairline-border hover:bg-light-surface-container text-light-primary"
+                className="inline-flex items-center gap-1 px-2.5 md:px-gutter-md py-1 rounded-full md:rounded bg-white md:bg-light-surface border border-hairline-border hover:bg-light-surface-container text-emerald-700 md:text-light-primary"
               >
                 <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
                   add
@@ -396,7 +463,123 @@ export const QuotationCreationShare: React.FC = () => {
                 <span className="font-label text-label-sm">Add Line</span>
               </button>
             </header>
-            <div className="overflow-x-auto">
+
+            {/* Mobile Stacked Line Item Cards (< 768px) — Stitch Layout */}
+            <div className="md:hidden divide-y divide-hairline-border/70">
+              {calc.lines.map((r) => (
+                <div key={r.localId} className="p-3.5 flex flex-col gap-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                      {catalog.length > 0 && (
+                        <select
+                          value={r.item_id ?? ''}
+                          onChange={(e) => applyCatalogItem(r.localId, e.target.value)}
+                          aria-label="Pick catalog item"
+                          className="w-full min-h-9 px-2.5 py-1 rounded-xl border border-hairline-border bg-white/90 font-label text-label-sm text-emerald-800"
+                        >
+                          <option value="">— Pick from Item Master —</option>
+                          {catalog.map((c) => (
+                            <option key={c.id ?? c.sku} value={c.id ?? ''}>
+                              {c.sku} · {c.name} ({c.is_taxable ? '5%' : '0%'})
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      <input
+                        type="text"
+                        value={r.description}
+                        onChange={(e) => updateRow(r.localId, 'description', e.target.value)}
+                        placeholder="Item or service description..."
+                        className="w-full min-h-9 px-2.5 py-1 rounded-xl border border-hairline-border bg-white/85 font-body text-body-sm"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeLine(r.localId)}
+                      aria-label="Remove line"
+                      className="p-1.5 rounded-full bg-light-error-container/50 text-light-error shrink-0"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">delete</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2">
+                    <label className="flex flex-col gap-0.5">
+                      <span className="font-label text-[10px] text-light-on-surface-variant">Qty ({r.uom})</span>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        step="0.001"
+                        value={r.qty}
+                        onChange={(e) => updateRow(r.localId, 'qty', parseFloat(e.target.value) || 0)}
+                        className="min-h-9 w-full px-2 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm text-right"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-0.5">
+                      <span className="font-label text-[10px] text-light-on-surface-variant">Rate (OMR)</span>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        step="0.001"
+                        value={r.rate}
+                        onChange={(e) => updateRow(r.localId, 'rate', parseFloat(e.target.value) || 0)}
+                        className="min-h-9 w-full px-2 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm text-right"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-0.5">
+                      <span className="font-label text-[10px] text-light-on-surface-variant">VAT</span>
+                      <select
+                        value={r.vat_rate}
+                        onChange={(e) => updateRow(r.localId, 'vat_rate', parseFloat(e.target.value) || 0)}
+                        className="min-h-9 w-full px-2 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm"
+                      >
+                        <option value={5}>5%</option>
+                        <option value={0}>0%</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        step={r.discount_mode === 'pct' ? '0.5' : '0.001'}
+                        min={0}
+                        value={r.discount_value}
+                        onChange={(e) =>
+                          updateRow(r.localId, 'discount_value', Math.max(0, parseFloat(e.target.value) || 0))
+                        }
+                        aria-label="Line discount"
+                        className="w-16 min-h-8 px-2 py-1 rounded-lg border border-hairline-border bg-white/90 font-mono text-[12px] text-right"
+                      />
+                      <select
+                        value={r.discount_mode}
+                        onChange={(e) =>
+                          updateRow(r.localId, 'discount_mode', e.target.value as DiscountMode)
+                        }
+                        aria-label="Discount mode"
+                        className="min-h-8 px-1.5 py-1 rounded-lg border border-hairline-border bg-white/90 font-mono text-[11px]"
+                      >
+                        <option value="pct">%</option>
+                        <option value="omr">OMR</option>
+                      </select>
+                    </div>
+                    <div className="text-right">
+                      <span className="font-mono text-title-sm font-semibold tabular-nums text-emerald-700">
+                        OMR {fmtOMR(r.lineTotal)}
+                      </span>
+                      <div className="font-mono text-[10px] text-light-on-surface-variant">
+                        VAT: {fmtOMR(r.vatAmount)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table (>= 768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-light-surface-container-low border-b border-hairline-border">
@@ -557,7 +740,7 @@ export const QuotationCreationShare: React.FC = () => {
                   after line and overall discounts.
                 </p>
               </div>
-              <div className="w-80 flex flex-col gap-1.5">
+              <div className="w-full sm:w-80 flex flex-col gap-1.5">
                 <div className="flex justify-between">
                   <span className="font-body text-body-sm text-light-on-surface-variant">
                     Gross Amount
@@ -609,13 +792,35 @@ export const QuotationCreationShare: React.FC = () => {
                   <span className="font-title text-title-sm text-light-on-surface">
                     Grand Total
                   </span>
-                  <span className="font-headline text-headline-md tabular-nums text-light-primary">
+                  <span className="font-headline text-headline-md font-bold tabular-nums text-emerald-700 md:text-light-primary">
                     OMR {fmtOMR(calc.grandTotal)}
                   </span>
                 </div>
               </div>
             </div>
           </article>
+        </div>
+
+        {/* Mobile Sticky Action Bar */}
+        <div className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-30 no-print bg-white/90 backdrop-blur-2xl border border-white/90 rounded-2xl shadow-lg px-3 py-2 flex items-center gap-2">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => handleSave(false)}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-white border border-hairline-border font-label text-label-sm text-light-on-surface disabled:opacity-60"
+          >
+            <span className="material-symbols-outlined text-[16px]">save</span>
+            <span>{saving ? 'Saving...' : 'Save Quote'}</span>
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => handleSave(true)}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-label text-label-sm shadow-sm disabled:opacity-60"
+          >
+            <span className="material-symbols-outlined text-[16px]">local_shipping</span>
+            <span>Convert DO</span>
+          </button>
         </div>
 
         {/* A4 Print & PDF Output */}

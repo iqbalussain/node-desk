@@ -332,7 +332,7 @@ export const ReceiptVoucherCollection: React.FC = () => {
 
   return (
     <AppShell activeCategory="banking">
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-40 lg:pb-28">
         <div className="max-w-5xl mx-auto flex flex-col gap-gutter-lg screen-only">
           {/* Page Header */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border">
@@ -574,7 +574,7 @@ export const ReceiptVoucherCollection: React.FC = () => {
                 Amount Received (OMR) <span className="text-light-error">*</span>
               </span>
               <input
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.001"
                 placeholder="0.000"
                 value={amountStr}
@@ -607,7 +607,78 @@ export const ReceiptVoucherCollection: React.FC = () => {
                 Allocated: OMR {fmtOMR(allocated)} / {fmtOMR(amountReceived)}
               </span>
             </header>
-            <div className="overflow-x-auto">
+            {/* Mobile Stacked Pending Bill Cards (< 768px) — Stitch Layout */}
+            <div className="md:hidden divide-y divide-hairline-border/70">
+              {allocs.map((row) => (
+                <div key={row.invoice} className="p-3.5 flex flex-col gap-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <label className="flex items-start gap-2.5 min-w-0 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={row.checked}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setAllocs((prev) =>
+                            prev.map((x) =>
+                              x.invoice === row.invoice
+                                ? {
+                                    ...x,
+                                    checked,
+                                    applied: checked ? x.applied || x.due.toFixed(3) : '',
+                                  }
+                                : x
+                            )
+                          );
+                        }}
+                        className="mt-1 rounded border-hairline-border text-emerald-700 focus:ring-emerald-600"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-mono text-mono-sm font-semibold text-light-primary">
+                          {row.invoice}
+                        </p>
+                        <p className="font-body text-[12px] text-light-on-surface-variant truncate">
+                          {row.project} · {row.date}
+                        </p>
+                      </div>
+                    </label>
+                    <div className="text-right shrink-0">
+                      <p className="font-label text-[10px] uppercase text-light-on-surface-variant">Balance Due</p>
+                      <p className={`font-mono text-mono-sm font-semibold tabular-nums ${row.overdue ? 'text-light-error' : 'text-light-on-surface'}`}>
+                        OMR {fmtOMR(row.due)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pl-6">
+                    <span className="font-label text-[11px] text-light-on-surface-variant">Settle Amount (OMR)</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="0.001"
+                      placeholder="0.000"
+                      value={row.applied}
+                      onChange={(e) =>
+                        setAllocs((prev) =>
+                          prev.map((x) =>
+                            x.invoice === row.invoice
+                              ? { ...x, checked: Boolean(e.target.value), applied: e.target.value }
+                              : x
+                          )
+                        )
+                      }
+                      className="w-32 min-h-9 px-2.5 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm tabular-nums text-right"
+                    />
+                  </div>
+                </div>
+              ))}
+              {allocs.length === 0 && (
+                <p className="p-4 text-center text-body-sm text-light-on-surface-variant">
+                  Select a customer above to load open Tax Invoices.
+                </p>
+              )}
+            </div>
+
+            {/* Desktop Table (>= 768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-light-surface-container-low border-b border-hairline-border">
@@ -671,7 +742,7 @@ export const ReceiptVoucherCollection: React.FC = () => {
                       </td>
                       <td className="px-gutter-lg py-gutter-md">
                         <input
-                          type="number"
+                          type="number" inputMode="decimal"
                           step="0.001"
                           placeholder="0.000"
                           value={row.applied}
@@ -785,6 +856,26 @@ export const ReceiptVoucherCollection: React.FC = () => {
           previewOpen={previewOpen}
           onClosePreview={() => setPreviewOpen(false)}
         />
+        {/* Mobile Sticky Action Bar */}
+        <div className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-30 no-print bg-light-surface/95 backdrop-blur-xl border border-hairline-border rounded-xl shadow-lg px-3 py-2 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-light-surface-container border border-hairline-border font-label text-label-sm text-light-on-surface"
+          >
+            <span className="material-symbols-outlined text-[16px]">print</span>
+            <span>Preview PDF</span>
+          </button>
+          <button
+            type="button"
+            disabled={saving || !canWrite}
+            onClick={handleSaveReceipt}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-light-primary text-light-on-primary font-label text-label-sm shadow-sm disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-[16px]">save</span>
+            <span>{saving ? 'Saving...' : 'Save / Post'}</span>
+          </button>
+        </div>
       </main>
     </AppShell>
   );

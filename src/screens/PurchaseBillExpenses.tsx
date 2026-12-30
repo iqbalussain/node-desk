@@ -298,7 +298,7 @@ export const PurchaseBillExpenses: React.FC = () => {
 
   return (
     <AppShell activeCategory="purchases">
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-40 lg:pb-28">
         <div className="max-w-5xl mx-auto flex flex-col gap-gutter-lg screen-only">
           {/* Page Header & Mode Segmented Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border">
@@ -521,20 +521,134 @@ export const PurchaseBillExpenses: React.FC = () => {
           </article>
 
           {/* Line Item Grid */}
-          <article className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
-            <header className="px-gutter-lg py-gutter-md bg-light-surface-container-low border-b border-hairline-border flex items-center justify-between">
+          <article className="bg-white/75 md:bg-light-surface/85 backdrop-blur-xl border border-white/90 md:border-hairline-border/80 rounded-2xl md:rounded-md shadow-sm md:shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+            <header className="px-4 md:px-gutter-lg py-2.5 md:py-gutter-md bg-white/55 md:bg-light-surface-container-low border-b border-hairline-border/70 flex items-center justify-between">
               <h2 className="font-title text-title-sm text-light-on-surface">
-                Materials / Subcontracting / Site Expenses (Supports % or flat OMR Discount)
+                <span className="md:hidden">Purchase Lines ({rows.length})</span>
+                <span className="hidden md:inline">Materials / Subcontracting / Site Expenses (Supports % or flat OMR Discount)</span>
               </h2>
               <button
                 type="button"
                 onClick={() => setRows((prev) => [...prev, makeBlankRow()])}
-                className="font-label text-label-sm text-light-primary hover:underline"
+                className="font-label text-label-sm text-emerald-700 md:text-light-primary hover:underline"
               >
                 + Add Line
               </button>
             </header>
-            <div className="overflow-x-auto">
+
+            {/* Mobile Stacked Purchase Line Cards (< 768px) — Stitch Layout */}
+            <div className="md:hidden divide-y divide-hairline-border/70">
+              {rows.map((r, idx) => {
+                const lineCalc = calc.lines[idx];
+                return (
+                  <div key={r.id} className="p-3.5 flex flex-col gap-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                        {catalog.length > 0 && (
+                          <select
+                            value={r.item_id ?? ''}
+                            onChange={(e) => applyCatalogItem(r.id, e.target.value)}
+                            className="w-full min-h-9 px-2.5 py-1 rounded-xl border border-hairline-border bg-white/90 font-label text-label-sm text-emerald-800"
+                          >
+                            <option value="">— Pick from Item Master —</option>
+                            {catalog.map((c) => (
+                              <option key={c.id ?? c.sku} value={c.id ?? ''}>
+                                {c.sku} · {c.name} ({c.is_taxable ? '5%' : '0%'})
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        <input
+                          type="text"
+                          placeholder="Item or expense description..."
+                          value={r.account}
+                          onChange={(e) =>
+                            setRows((prev) =>
+                              prev.map((x) =>
+                                x.id === r.id ? { ...x, account: e.target.value } : x
+                              )
+                            )
+                          }
+                          className="w-full min-h-9 px-2.5 py-1 rounded-xl border border-hairline-border bg-white/85 text-body-sm"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setRows((prev) => prev.filter((x) => x.id !== r.id))}
+                        aria-label="Remove line"
+                        className="p-1.5 rounded-full bg-light-error-container/50 text-light-error shrink-0"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">delete</span>
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2">
+                      <label className="flex flex-col gap-0.5">
+                        <span className="font-label text-[10px] text-light-on-surface-variant">Qty</span>
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          step="0.001"
+                          value={r.qty}
+                          onChange={(e) =>
+                            setRows((prev) =>
+                              prev.map((x) =>
+                                x.id === r.id ? { ...x, qty: parseFloat(e.target.value) || 0 } : x
+                              )
+                            )
+                          }
+                          className="min-h-9 w-full px-2 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm text-right"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-0.5">
+                        <span className="font-label text-[10px] text-light-on-surface-variant">Rate (OMR)</span>
+                        <input
+                          type="number"
+                          inputMode="decimal"
+                          step="0.001"
+                          value={r.rate}
+                          onChange={(e) =>
+                            setRows((prev) =>
+                              prev.map((x) =>
+                                x.id === r.id ? { ...x, rate: parseFloat(e.target.value) || 0 } : x
+                              )
+                            )
+                          }
+                          className="min-h-9 w-full px-2 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm text-right"
+                        />
+                      </label>
+                      <label className="flex flex-col gap-0.5">
+                        <span className="font-label text-[10px] text-light-on-surface-variant">VAT %</span>
+                        <select
+                          value={r.vatRate}
+                          onChange={(e) =>
+                            setRows((prev) =>
+                              prev.map((x) =>
+                                x.id === r.id ? { ...x, vatRate: parseFloat(e.target.value) || 0 } : x
+                              )
+                            )
+                          }
+                          className="min-h-9 w-full px-2 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm"
+                        >
+                          <option value={5}>5%</option>
+                          <option value={0}>0%</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="font-label text-[11px] text-light-on-surface-variant">
+                        Line Total (incl. VAT)
+                      </span>
+                      <span className="font-mono text-title-sm font-semibold tabular-nums text-emerald-700">
+                        OMR {fmtOMR(lineCalc?.lineTotal ?? 0)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop Table (>= 768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-light-surface-container-low border-b border-hairline-border">
@@ -598,6 +712,7 @@ export const PurchaseBillExpenses: React.FC = () => {
                         <td className="px-gutter-md py-gutter-sm">
                           <input
                             type="number"
+                            inputMode="decimal"
                             step="0.001"
                             value={r.qty}
                             onChange={(e) =>
@@ -615,6 +730,7 @@ export const PurchaseBillExpenses: React.FC = () => {
                         <td className="px-gutter-md py-gutter-sm">
                           <input
                             type="number"
+                            inputMode="decimal"
                             step="0.001"
                             value={r.rate}
                             onChange={(e) =>
@@ -633,6 +749,7 @@ export const PurchaseBillExpenses: React.FC = () => {
                           <div className="flex items-center gap-1">
                             <input
                               type="number"
+                              inputMode="decimal"
                               step="0.001"
                               min={0}
                               aria-label="Purchase line discount"
@@ -717,7 +834,7 @@ export const PurchaseBillExpenses: React.FC = () => {
               </table>
             </div>
             <div className="px-gutter-lg py-gutter-md bg-light-surface-container-low border-t border-hairline-border flex flex-col items-end gap-1.5">
-              <div className="w-80 flex justify-between">
+              <div className="w-full sm:w-80 flex justify-between">
                 <span className="font-body text-body-sm text-light-on-surface-variant">
                   Gross Amount
                 </span>
@@ -733,7 +850,7 @@ export const PurchaseBillExpenses: React.FC = () => {
                   </span>
                 </div>
               )}
-              <div className="w-80 flex items-center justify-between gap-2">
+              <div className="w-full sm:w-80 flex items-center justify-between gap-2">
                 <label
                   htmlFor="purchase-overall-discount"
                   className="font-body text-body-sm text-light-on-surface-variant"
@@ -743,6 +860,7 @@ export const PurchaseBillExpenses: React.FC = () => {
                 <input
                   id="purchase-overall-discount"
                   type="number"
+                  inputMode="decimal"
                   step="0.001"
                   min={0}
                   placeholder="0.000"
@@ -751,7 +869,7 @@ export const PurchaseBillExpenses: React.FC = () => {
                   className="w-28 px-2 py-1 rounded border border-hairline-border bg-light-surface font-mono text-mono-sm tabular-nums text-right"
                 />
               </div>
-              <div className="w-80 flex justify-between pt-1 border-t border-hairline-border">
+              <div className="w-full sm:w-80 flex justify-between pt-1 border-t border-hairline-border">
                 <span className="font-body text-body-sm text-light-on-surface-variant">
                   Net Taxable (Ex-VAT)
                 </span>
@@ -759,7 +877,7 @@ export const PurchaseBillExpenses: React.FC = () => {
                   OMR {fmtOMR(calc.netTaxableSubtotal)}
                 </span>
               </div>
-              <div className="w-80 flex justify-between">
+              <div className="w-full sm:w-80 flex justify-between">
                 <span className="font-body text-body-sm text-light-on-surface-variant">
                   Input VAT (5%)
                 </span>
@@ -767,7 +885,7 @@ export const PurchaseBillExpenses: React.FC = () => {
                   OMR {fmtOMR(calc.vatTotal)}
                 </span>
               </div>
-              <div className="w-80 flex justify-between pt-1.5 border-t border-hairline-border">
+              <div className="w-full sm:w-80 flex justify-between pt-1.5 border-t border-hairline-border">
                 <span className="font-title text-title-sm text-light-on-surface">Grand Total</span>
                 <span className="font-headline text-headline-md tabular-nums text-light-primary">
                   OMR {fmtOMR(calc.grandTotal)}
@@ -834,6 +952,26 @@ export const PurchaseBillExpenses: React.FC = () => {
           previewOpen={previewOpen}
           onClosePreview={() => setPreviewOpen(false)}
         />
+        {/* Mobile Sticky Action Bar */}
+        <div className="lg:hidden fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-3 right-3 z-30 no-print bg-light-surface/95 backdrop-blur-xl border border-hairline-border rounded-xl shadow-lg px-3 py-2 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-light-surface-container border border-hairline-border font-label text-label-sm text-light-on-surface"
+          >
+            <span className="material-symbols-outlined text-[16px]">print</span>
+            <span>Preview PDF</span>
+          </button>
+          <button
+            type="button"
+            disabled={saving || !canWrite}
+            onClick={() => handlePost('posted')}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-light-primary text-light-on-primary font-label text-label-sm shadow-sm disabled:opacity-50"
+          >
+            <span className="material-symbols-outlined text-[16px]">save</span>
+            <span>{saving ? 'Saving...' : 'Save / Post'}</span>
+          </button>
+        </div>
       </main>
     </AppShell>
   );

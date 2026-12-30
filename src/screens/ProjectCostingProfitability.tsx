@@ -72,7 +72,7 @@ export const ProjectCostingProfitability: React.FC = () => {
   return (
     <AppShell activeCategory="reports">
       <div className="flex flex-1 min-w-0 relative">
-        <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+        <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-28">
           <div className="flex flex-col gap-gutter-lg">
             {/* Header & Filter Bar */}
             <div className="flex flex-wrap items-center justify-between gap-gutter-md">
@@ -148,7 +148,67 @@ export const ProjectCostingProfitability: React.FC = () => {
             </section>
 
             {/* Detailed Project Table */}
-            <article className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-x-auto">
+            <article className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+              {/* Mobile Stacked Cards (< 768px) — Stitch Frosted Glass */}
+              <div className="md:hidden p-2.5 flex flex-col gap-2 bg-light-surface-container-low/40">
+                {visibleProjects.map((proj) => (
+                  <button
+                    key={proj.name}
+                    type="button"
+                    onClick={() => {
+                      setSelected(proj);
+                      setDrawerOpen(true);
+                    }}
+                    className="w-full text-left p-3.5 bg-white/85 backdrop-blur-xl border border-white/90 rounded-2xl shadow-sm active:scale-[0.99] transition-transform flex flex-col gap-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="font-title text-title-sm text-light-on-surface">
+                        {proj.name}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-[11px] shrink-0">
+                        {proj.margin}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-hairline-border/50 text-[12px]">
+                      <div>
+                        <p className="font-label text-[10px] uppercase text-light-on-surface-variant">
+                          Invoiced (ex-VAT)
+                        </p>
+                        <p className="font-mono tabular-nums text-light-on-surface">
+                          OMR {proj.invoiced}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-label text-[10px] uppercase text-light-on-surface-variant">
+                          Expenses (ex-VAT)
+                        </p>
+                        <p className="font-mono tabular-nums text-light-on-surface-variant">
+                          OMR {proj.expenses}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="font-label text-[10px] uppercase text-light-on-surface-variant">
+                          Quoted Value
+                        </p>
+                        <p className="font-mono tabular-nums text-light-on-surface-variant">
+                          OMR {proj.quoted}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-label text-[10px] uppercase text-light-on-surface-variant">
+                          Net Profit
+                        </p>
+                        <p className="font-mono tabular-nums font-semibold text-on-success-container">
+                          OMR {proj.netProfit}
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Desktop Table (>= 768px) */}
+              <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead className="bg-light-surface-container-low border-b border-hairline-border">
                   <tr>
@@ -235,6 +295,7 @@ export const ProjectCostingProfitability: React.FC = () => {
                   </tr>
                 </tfoot>
               </table>
+              </div>
             </article>
           </div>
         </main>

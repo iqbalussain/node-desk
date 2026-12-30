@@ -271,10 +271,40 @@ export const DeliveryNoteDispatch: React.FC = () => {
 
   return (
     <AppShell activeCategory="sales">
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
-        <div className="max-w-5xl mx-auto flex flex-col gap-gutter-lg screen-only">
-          {/* Page Header */}
-          <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-40 lg:pb-28">
+        <div className="max-w-5xl mx-auto flex flex-col gap-3 md:gap-gutter-lg screen-only">
+          {/* Mobile Stitch Header (< 768px) */}
+          <div className="md:hidden flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => navigate('/apps')}
+                aria-label="Back to Apps"
+                className="w-8 h-8 rounded-full bg-white/80 border border-white/90 shadow-sm flex items-center justify-center text-light-on-surface-variant shrink-0"
+              >
+                <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              </button>
+              <div className="min-w-0">
+                <h1 className="font-title text-title-sm text-light-on-surface truncate">
+                  Delivery Note · {doNo}
+                </h1>
+                <p className="font-label text-label-sm text-light-on-surface-variant truncate">
+                  {selectedQuoteId ? 'Linked to Quotation' : 'Direct DO'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => handleSaveDO(true)}
+              className="px-3 py-1.5 rounded-full bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-label text-label-sm shadow-sm shrink-0 disabled:opacity-60"
+            >
+              Invoice DO
+            </button>
+          </div>
+
+          {/* Desktop Page Header (>= 768px) */}
+          <div className="hidden md:flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border">
             <div>
               <div className="flex flex-wrap items-center gap-gutter-sm">
                 <h1 className="font-headline text-headline-lg text-light-on-surface">
@@ -451,26 +481,126 @@ export const DeliveryNoteDispatch: React.FC = () => {
           </article>
 
           {/* Dispatch Quantity & Discount Table */}
-          <article className="bg-light-surface/85 backdrop-blur-xl border border-hairline-border/80 rounded-md shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
-            <header className="px-gutter-lg py-gutter-md bg-light-surface-container-low border-b border-hairline-border flex flex-wrap items-center justify-between gap-2">
+          <article className="bg-white/75 md:bg-light-surface/85 backdrop-blur-xl border border-white/90 md:border-hairline-border/80 rounded-2xl md:rounded-md shadow-sm md:shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+            <header className="px-4 md:px-gutter-lg py-2.5 md:py-gutter-md bg-white/55 md:bg-light-surface-container-low border-b border-hairline-border/70 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-title text-title-sm text-light-on-surface">
-                Dispatch Line Items (Carries Forward Discounts)
+                <span className="md:hidden">Dispatch Quantities</span>
+                <span className="hidden md:inline">Dispatch Line Items (Carries Forward Discounts)</span>
               </h2>
               <div className="flex items-center gap-gutter-md">
-                <span className="font-mono text-mono-sm tabular-nums text-light-primary">
+                <span className="hidden md:inline font-mono text-mono-sm tabular-nums text-light-primary">
                   Net Dispatch (Ex-VAT): OMR {fmtOMR(calc.netTaxableSubtotal)}
                 </span>
                 <button
                   type="button"
                   onClick={addDirectLine}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded bg-light-surface border border-hairline-border font-label text-label-sm text-light-primary hover:bg-light-surface-container"
+                  className="inline-flex items-center gap-1 px-2.5 md:px-3 py-1 rounded-full md:rounded bg-white md:bg-light-surface border border-hairline-border font-label text-label-sm text-emerald-700 md:text-light-primary hover:bg-light-surface-container"
                 >
                   <span className="material-symbols-outlined text-[15px]">add</span>
                   Add Item
                 </button>
               </div>
             </header>
-            <div className="overflow-x-auto">
+
+            {/* Mobile Stacked Dispatch Cards (< 768px) — Stitch Layout */}
+            <div className="md:hidden divide-y divide-hairline-border/70">
+              {calc.lines.map((r) => (
+                <div key={r.localId} className="p-3.5 flex flex-col gap-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                      {catalog.length > 0 && (
+                        <select
+                          value={r.item_id ?? ''}
+                          onChange={(e) => applyCatalogItem(r.localId, e.target.value)}
+                          className="w-full min-h-9 px-2.5 py-1 rounded-xl border border-hairline-border bg-white/90 font-label text-label-sm text-emerald-800"
+                        >
+                          <option value="">— Pick from Item Master —</option>
+                          {catalog.map((c) => (
+                            <option key={c.id ?? c.sku} value={c.id ?? ''}>
+                              {c.sku} · {c.name} ({c.uom})
+                            </option>
+                          ))}
+                        </select>
+                      )}
+                      <input
+                        type="text"
+                        placeholder="Item description..."
+                        value={r.description}
+                        onChange={(e) => updateRow(r.localId, 'description', e.target.value)}
+                        className="w-full min-h-9 px-2.5 py-1 rounded-xl border border-hairline-border bg-white/85 font-body text-body-sm"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeRow(r.localId)}
+                      aria-label="Remove line"
+                      className="p-1.5 rounded-full bg-light-error-container/50 text-light-error shrink-0"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">delete</span>
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-label text-label-sm text-light-on-surface-variant">
+                      Delivering Now ({r.uom}):
+                    </span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      step="0.001"
+                      value={r.delivered_qty}
+                      onChange={(e) =>
+                        updateRow(r.localId, 'delivered_qty', Math.max(0, parseFloat(e.target.value) || 0))
+                      }
+                      className="w-24 min-h-10 rounded-xl border border-hairline-border bg-white/90 px-2.5 py-1 font-mono text-mono-sm tabular-nums text-right text-emerald-700 font-semibold"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <label className="flex flex-col gap-0.5">
+                      <span className="font-label text-[10px] text-light-on-surface-variant">Rate (OMR)</span>
+                      <input
+                        type="number"
+                        inputMode="decimal"
+                        step="0.001"
+                        value={r.rate}
+                        onChange={(e) => updateRow(r.localId, 'rate', parseFloat(e.target.value) || 0)}
+                        className="min-h-9 w-full px-2 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm text-right"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-0.5">
+                      <span className="font-label text-[10px] text-light-on-surface-variant">VAT %</span>
+                      <select
+                        value={r.vat_rate}
+                        onChange={(e) => updateRow(r.localId, 'vat_rate', parseFloat(e.target.value) || 0)}
+                        className="min-h-9 w-full px-2 py-1 rounded-xl border border-hairline-border bg-white/90 font-mono text-mono-sm"
+                      >
+                        <option value={5}>5%</option>
+                        <option value={0}>0%</option>
+                      </select>
+                    </label>
+                  </div>
+                  <div className="flex items-center justify-between pt-1 border-t border-hairline-border/50">
+                    <span className="font-label text-[11px] text-light-on-surface-variant">
+                      Net Ex-VAT
+                    </span>
+                    <span className="font-mono text-title-sm font-semibold tabular-nums text-emerald-700">
+                      OMR {fmtOMR(r.netTaxable)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              <div className="px-4 py-3 bg-white/60 flex items-center justify-between">
+                <span className="font-label text-label-sm text-light-on-surface-variant">
+                  Dispatch Value (Ex-VAT)
+                </span>
+                <span className="font-mono text-title-sm font-semibold tabular-nums text-emerald-700">
+                  OMR {fmtOMR(calc.netTaxableSubtotal)}
+                </span>
+              </div>
+            </div>
+
+            {/* Desktop Table (>= 768px) */}
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-light-surface-container-low border-b border-hairline-border">

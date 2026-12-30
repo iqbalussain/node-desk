@@ -1,7 +1,7 @@
 {
   "name": "node-desk-erp",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Node Desk ERP by Amity Node — Cloud-synced Oman 5% VAT accounting, invoicing, inventory, and double-entry ERP.",
   "author": "Seyed Ussain Iqbal — Amity Node (amitynode.com)",
   "homepage": "https://amitynode.com",
@@ -11,9 +11,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "lint": "eslint .",
+    "generate:appx-assets": "node scripts/generate-appx-assets.cjs",
+    "verify:appx": "node scripts/verify-appx.cjs",
     "electron:dev": "concurrently -k \"vite\" \"wait-on tcp:5173 && set ELECTRON_DEV=1&& electron .\"",
     "dist:exe": "npm run build && electron-builder --win nsis",
-    "dist:store": "npm run build && electron-builder --win appx"
+    "dist:store": "npm run generate:appx-assets && npm run build && electron-builder --win appx && npm run verify:appx"
   },
   "build": {
     "appId": "com.amitynode.nodedesk",
@@ -70,6 +73,7 @@
     "react-router-dom": "^7.1.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/container-queries": "^0.1.1",
     "@tailwindcss/forms": "^0.5.9",
     "@types/react": "^19.0.0",
@@ -79,9 +83,14 @@
     "concurrently": "^10.1.0",
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "postcss": "^8.4.49",
+    "prettier": "^3.10.3",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.7.2",
+    "typescript-eslint": "^8.79.0",
     "vite": "^6.0.5",
     "wait-on": "^9.5.1"
   }

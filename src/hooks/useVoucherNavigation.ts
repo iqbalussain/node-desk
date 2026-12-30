@@ -61,9 +61,11 @@ export function useVoucherNavigation({
   const onResetRef = useRef(onResetNew);
   const onBoundaryRef = useRef(onBoundary);
   const consumedInitialRef = useRef<string | null>(null);
-  onLoadRef.current = onLoadVoucher;
-  onResetRef.current = onResetNew;
-  onBoundaryRef.current = onBoundary;
+  useEffect(() => {
+    onLoadRef.current = onLoadVoucher;
+    onResetRef.current = onResetNew;
+    onBoundaryRef.current = onBoundary;
+  }, [onLoadVoucher, onResetNew, onBoundary]);
 
   const reloadVouchers = useCallback(async () => {
     const res = await fetchVouchers(companyName);

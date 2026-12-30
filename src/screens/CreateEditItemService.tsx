@@ -345,7 +345,7 @@ export const CreateEditItemService: React.FC = () => {
 
   return (
     <AppShell activeCategory="masters">
-      <main className="flex-1 min-w-0 p-gutter-xl pb-28">
+      <main className="flex-1 min-w-0 p-3 md:p-gutter-xl pb-36 lg:pb-28">
         <div className="max-w-4xl mx-auto flex flex-col gap-gutter-lg">
           {/* Page Header & Segmented Item Type Toggle */}
           <div className="flex flex-wrap items-center justify-between gap-gutter-md pb-gutter-md border-b border-hairline-border/80">
@@ -756,7 +756,7 @@ export const CreateEditItemService: React.FC = () => {
                         Opening Qty ({uom})
                       </span>
                       <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.001"
                         value={openQty}
                         onChange={(e) => setOpenQty(parseFloat(e.target.value) || 0)}
@@ -768,7 +768,7 @@ export const CreateEditItemService: React.FC = () => {
                         Opening Rate (OMR)
                       </span>
                       <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.001"
                         value={openRate}
                         onChange={(e) => setOpenRate(parseFloat(e.target.value) || 0)}
@@ -780,7 +780,7 @@ export const CreateEditItemService: React.FC = () => {
                         Reorder Level ({uom})
                       </span>
                       <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="1"
                         value={reorderLevel}
                         onChange={(e) => setReorderLevel(parseFloat(e.target.value) || 0)}
@@ -935,7 +935,7 @@ export const CreateEditItemService: React.FC = () => {
                     Decimal Places
                   </span>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal"
                     min={0}
                     max={4}
                     value={quickDecimals}

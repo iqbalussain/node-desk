@@ -80,7 +80,7 @@ export const ShortcutRail: React.FC<ShortcutRailProps> = ({
   return (
     <aside
       aria-label="Keyboard shortcuts"
-      className="w-24 shrink-0 py-gutter-md px-gutter-sm pb-28 hidden md:flex flex-col items-center gap-2"
+      className="w-24 shrink-0 py-gutter-md px-gutter-sm pb-28 hidden lg:flex flex-col items-center gap-2"
     >
       <p
         data-design-text-token="label-sm"
